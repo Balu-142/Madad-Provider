@@ -1,0 +1,2 @@
+C:/Users/saifu/Provider app-n/Provider app/android/app/.cxx/RelWithDebInfo/1c105p6v/x86/CMakeFiles/edit_cache.dir
+C:/Users/saifu/Provider app-n/Provider app/android/app/.cxx/RelWithDebInfo/1c105p6v/x86/CMakeFiles/rebuild_cache.dir
