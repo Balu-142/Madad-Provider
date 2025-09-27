@@ -1,0 +1,1 @@
+C:\maven\madad\Madad-Provider\build\app\intermediates\cxx\RelWithDebInfo\5u1534f1\obj\x86

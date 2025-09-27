@@ -56,24 +56,32 @@ class MenuButton extends StatelessWidget {
         }
       },
 
-      child: Column(children: [
-        Container(
-          decoration: BoxDecoration(
-            borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeExtraSmall)),
-            color: Get.isDarkMode?Colors.grey.withValues(alpha:0.2):Theme.of(context).primaryColor.withValues(alpha:0.05),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeExtraSmall)),
+              color: Get.isDarkMode?Colors.grey.withValues(alpha:0.2):Theme.of(context).primaryColor.withValues(alpha:0.05),
+            ),
+            height: size-(size*0.2),
+            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+            margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+            alignment: Alignment.center,
+            child: Image.asset(menu!.icon!, width: size, height: size,fit:BoxFit.contain),
           ),
-          height: size-(size*0.2),
-          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-          margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-          alignment: Alignment.center,
-          child: Image.asset(menu!.icon!, width: size, height: size,fit:BoxFit.contain),
-        ),
-        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-        Text(menu!.title!,
-          style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
-          textAlign: TextAlign.center,
-        ),
-      ]),
+          const SizedBox(height: 5),
+          Expanded(
+            child: Text(
+              menu!.title!,
+              textAlign: TextAlign.center,
+              style: robotoMedium.copyWith(fontSize: 12),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 2,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

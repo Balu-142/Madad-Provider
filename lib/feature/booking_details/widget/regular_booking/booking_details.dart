@@ -51,7 +51,7 @@ class BookingDetailsWidget extends StatelessWidget {
                           onPressed: ( !subBookingPaid && configModel.content?.providerCanEditBooking == 1 && !isPartial && (bookingStatus == "accepted" || bookingStatus == "ongoing") && (isGuest == 1 && bookingDetails.paymentMethod != "cash_after_service" ? false : true)) ? (){
                             Get.find<BusinessSubscriptionController>().openTrialEndBottomSheet().then((isTrail){
                               if(isTrail){
-                                Get.to(()=> BookingEditScreen(bookingEditType: isSubBooking ? BookingEditType.subBooking : BookingEditType.regular,));
+                                Get.to(()=> BookingEditScreen(bookingEditType: isSubBooking ? BookingEditType.subBooking : BookingEditType.regular, isSubBooking: true,));
                               }
                             });
                           } :  null,

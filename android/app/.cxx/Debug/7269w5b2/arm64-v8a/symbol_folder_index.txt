@@ -1,0 +1,1 @@
+C:\maven\madad\Madad-Provider\build\app\intermediates\cxx\Debug\7269w5b2\obj\arm64-v8a

@@ -3,267 +3,549 @@ import 'package:demandium_provider/helper/booking_helper.dart';
 import 'package:demandium_provider/utils/core_export.dart';
 import 'package:get/get.dart';
 
+class AdditionalServiceWidget extends StatelessWidget {
+  final Map<String, dynamic> service;
+  final int index;
+  final bool isSubBooking;
+  final BookingEditController controller;
+
+  const AdditionalServiceWidget({
+    Key? key,
+    required this.service,
+    required this.index,
+    required this.isSubBooking,
+    required this.controller,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+        boxShadow: [
+          BoxShadow(
+            color: Theme.of(context).shadowColor.withOpacity(0.1),
+            spreadRadius: 1,
+            blurRadius: 5,
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+      child: Row(
+        children: [
+          const SizedBox(width: Dimensions.paddingSizeSmall),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  service['variant_key'] ?? 'Unknown',
+                  style: robotoMedium.copyWith(
+                    fontSize: Dimensions.fontSizeDefault,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                Text(
+                  '${PriceConverter.convertPrice(double.tryParse(service['service_amount'].toString()) ?? 0.0)}',
+                  style: robotoRegular.copyWith(
+                    fontSize: Dimensions.fontSizeSmall,
+                    color: Theme.of(context).hintColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Row(
+            children: [
+              const SizedBox(width: Dimensions.paddingSizeSmall),
+              InkWell(
+                onTap: () => controller.removeServiceData(index),
+                child: Icon(
+                  Icons.delete,
+                  color: Theme.of(context).colorScheme.error,
+                  size: 20,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class BookingEditScreen extends StatefulWidget {
+  final bool isSubBooking;
   final BookingEditType bookingEditType;
-  const BookingEditScreen({super.key, required this.bookingEditType});
+  const BookingEditScreen({super.key, required this.bookingEditType, required this.isSubBooking});
   @override
   State<BookingEditScreen> createState() => _BookingEditScreenState();
-
 }
 
 class _BookingEditScreenState extends State<BookingEditScreen> {
-
   @override
   void initState() {
     super.initState();
 
     var bookingDetailsController = Get.find<BookingDetailsController>();
+    var bookingEditController = Get.find<BookingEditController>();
 
-    Get.find<BookingEditController>().initializedControllerValue(
-      widget.bookingEditType == BookingEditType.subBooking
-          ? bookingDetailsController.subBookingDetails?.content : bookingDetailsController.bookingDetails?.content,
+    // Initialize controller with specific booking data
+    final bookingContent = widget.bookingEditType == BookingEditType.subBooking
+        ? bookingDetailsController.subBookingDetails?.content
+        : bookingDetailsController.bookingDetails?.content;
+
+    // Initialize serviceData with only the current booking's additional services
+    // bookingEditController.initializeServiceData(bookingContent?. ?? []);
+
+    bookingEditController.initializedControllerValue(
+      bookingContent,
       shouldUpdate: false,
     );
 
-    Get.find<BookingEditController>().updateIsCheckedAllUpcomingBooking(shouldUpdate: false);
+    bookingEditController.updateIsCheckedAllUpcomingBooking(shouldUpdate: false);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBar(title: "edit_booking".tr),
-      body: GetBuilder<BookingEditController>(builder: (bookingEditController){
-
+      body: GetBuilder<BookingEditController>(builder: (bookingEditController) {
         String? providerId = Get.find<UserProfileController>().providerModel?.content?.providerInfo?.id;
-        RepeatBooking ? nextBooking = BookingHelper.getNextUpcomingRepeatBooking(Get.find<BookingDetailsController>().bookingDetails?.content, providerId);
+        RepeatBooking? nextBooking = BookingHelper.getNextUpcomingRepeatBooking(
+            Get.find<BookingDetailsController>().bookingDetails?.content, providerId);
 
-        return Column( children: [
-          Expanded(
-            child: SingleChildScrollView(
-              child: Padding( padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
+        return Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      widget.bookingEditType != BookingEditType.repeat
+                          ? const PaymentStatusButton()
+                          : const SizedBox(),
 
-                  widget.bookingEditType != BookingEditType.repeat ? const PaymentStatusButton() : const SizedBox(),
+                      widget.bookingEditType != BookingEditType.repeat
+                          ? TextFieldTitle(title: "serviceman".tr, fontSize: Dimensions.fontSizeLarge)
+                          : const SizedBox(),
 
-                  widget.bookingEditType != BookingEditType.repeat ? TextFieldTitle(title: "serviceman".tr, fontSize: Dimensions.fontSizeLarge,) : const SizedBox(),
-
-
-                  widget.bookingEditType != BookingEditType.repeat ? Container(width: Get.width,
-                    padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-                    margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-                    decoration: BoxDecoration(
-                        color: Theme.of(context).cardColor.withValues(alpha:0.1),
-                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                        border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:0.2),width: 1)
-                    ),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton(
-                        dropdownColor: Theme.of(context).cardColor,
-                        borderRadius: BorderRadius.circular(5), elevation: 2,
-                        hint: Text(
-                          bookingEditController.selectedServiceman == null?
-                          "select_serviceman".tr : "${bookingEditController.selectedServiceman?.firstName?? ""} ${bookingEditController.selectedServiceman?.lastName?? ""}",
-                          style: robotoRegular.copyWith(
-                            color: bookingEditController.selectedServiceman == null ?
-                            Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha:0.6) :
-                            Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha:0.8),
+                      widget.bookingEditType != BookingEditType.repeat
+                          ? Container(
+                        width: Get.width,
+                        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
+                        margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).cardColor.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
+                          // athe: Border.all(color: Theme.of(context).primaryColor.withOpacity(0.2), width: 1),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton(
+                            dropdownColor: Theme.of(context).cardColor,
+                            borderRadius: BorderRadius.circular(5),
+                            elevation: 2,
+                            hint: Text(
+                              bookingEditController.selectedServiceman == null
+                                  ? "select_serviceman".tr
+                                  : "${bookingEditController.selectedServiceman?.firstName ?? ""} ${bookingEditController.selectedServiceman?.lastName ?? ""}",
+                              style: robotoRegular.copyWith(
+                                color: bookingEditController.selectedServiceman == null
+                                    ? Theme.of(context).textTheme.bodyLarge!.color!.withOpacity(0.6)
+                                    : Theme.of(context).textTheme.bodyLarge!.color!.withOpacity(0.8),
+                              ),
+                            ),
+                            icon: const Icon(Icons.keyboard_arrow_down),
+                            items: Get.find<ServicemanSetupController>()
+                                .servicemanList
+                                ?.map((ServicemanModel serviceman) {
+                              return DropdownMenuItem(
+                                value: serviceman,
+                                child: Row(
+                                  children: [
+                                    Text(
+                                      "${serviceman.firstName ?? ""} ${serviceman.lastName ?? ""}",
+                                      style: robotoRegular.copyWith(
+                                        color: Theme.of(context).textTheme.bodyLarge!.color!.withOpacity(0.8),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }).toList(),
+                            onChanged: (ServicemanModel? newValue) =>
+                                bookingEditController.updateSelectedServiceman(newValue),
                           ),
                         ),
-                        icon: const Icon(Icons.keyboard_arrow_down),
-                        items: Get.find<ServicemanSetupController>().servicemanList?.map((ServicemanModel serviceman) {
-                          return DropdownMenuItem(
-                            value: serviceman,
-                            child: Row( children: [
-                              Text("${serviceman.firstName ?? ""} ${serviceman.lastName??""}",
-                                style: robotoRegular.copyWith(
-                                  color: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha:0.8),
-                                ),
+                      )
+                          : const SizedBox(),
+
+                      widget.bookingEditType != BookingEditType.repeat
+                          ? Container(
+                        width: Get.width,
+                        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).cardColor.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
+                          border: Border.all(color: Theme.of(context).primaryColor.withOpacity(0.2), width: 1),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton(
+                            dropdownColor: Theme.of(context).cardColor,
+                            borderRadius: BorderRadius.circular(5),
+                            elevation: 2,
+                            hint: Text(
+                              bookingEditController.selectedBookingStatus == ''
+                                  ? "select_booking_status".tr
+                                  : "${'booking_status'.tr} :   ${bookingEditController.selectedBookingStatus.tr}",
+                              style: robotoRegular.copyWith(
+                                color: bookingEditController.selectedBookingStatus == ''
+                                    ? Theme.of(context).textTheme.bodyLarge!.color!.withOpacity(0.6)
+                                    : Theme.of(context).textTheme.bodyLarge!.color!.withOpacity(0.8),
                               ),
-                            ]),
-                          );
-                        }).toList(),
-                        onChanged: (ServicemanModel? newValue)  => bookingEditController.updateSelectedServiceman(newValue),
+                            ),
+                            icon: const Icon(Icons.keyboard_arrow_down),
+                            items: bookingEditController.statusTypeList.map((String items) {
+                              return DropdownMenuItem(
+                                value: items,
+                                child: Row(
+                                  children: [
+                                    Text(
+                                      items.tr,
+                                      style: robotoRegular.copyWith(
+                                        color: Theme.of(context).textTheme.bodyLarge!.color!.withOpacity(0.8),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }).toList(),
+                            onChanged: (String? newValue) {
+                              if (Get.find<BookingDetailsController>().bookingDetails?.content?.bookingStatus == "ongoing" &&
+                                  newValue?.toLowerCase() == "accepted") {
+                                showCustomSnackBar('service_is_already_ongoing'.tr, type: ToasterMessageType.info);
+                                bookingEditController.changeBookingStatusDropDownValue("ongoing");
+                              } else {
+                                bookingEditController.changeBookingStatusDropDownValue(newValue!);
+                              }
+                            },
+                          ),
+                        ),
+                      )
+                          : const SizedBox(),
 
-                      ),
-                    ),
-                  ) : const SizedBox(),
+                      widget.bookingEditType != BookingEditType.repeat
+                          ? TextFieldTitle(title: "service_schedule".tr, fontSize: Dimensions.fontSizeLarge)
+                          : const SizedBox(),
 
-                  widget.bookingEditType != BookingEditType.repeat ? Container(width: Get.width,
-                    padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-                    decoration: BoxDecoration(
-                        color: Theme.of(context).cardColor.withValues(alpha:0.1),
-                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                        border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:0.2),width: 1)
-                    ),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton(
-                          dropdownColor: Theme.of(context).cardColor,
-                          borderRadius: BorderRadius.circular(5),
-                          elevation: 2,
-                          hint: Text(bookingEditController.selectedBookingStatus ==''?
-                          "select_booking_status".tr : "${'booking_status'.tr} :   ${bookingEditController.selectedBookingStatus.tr}",
-                            style: robotoRegular.copyWith(
-                                color: bookingEditController.selectedBookingStatus ==''?
-                                Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha:0.6):
-                                Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha:0.8)
+                      widget.bookingEditType != BookingEditType.repeat
+                          ? Container(
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).cardColor.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
+                          border: Border.all(color: Theme.of(context).primaryColor.withOpacity(0.2), width: 1),
+                        ),
+                        margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
+                        padding: const EdgeInsets.only(left: Dimensions.paddingSizeDefault),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            (bookingEditController.scheduleTime != null)
+                                ? Text(
+                              DateConverter.dateMonthYearTime(DateTime.tryParse(bookingEditController.scheduleTime!)),
+                              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault),
+                              textDirection: TextDirection.ltr,
+                            )
+                                : const SizedBox(),
+                            const SizedBox(width: Dimensions.paddingSizeDefault),
+                            IconButton(
+                              onPressed: () async {
+                                Get.find<UserProfileController>().trialWidgetShow(route: "show-dialog");
+                                await bookingEditController.selectDate();
+                                Get.find<UserProfileController>().trialWidgetShow(route: "");
+                              },
+                              icon: Icon(
+                                Icons.calendar_month_outlined,
+                                color: Theme.of(context).primaryColor.withOpacity(0.5),
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                          : const SizedBox(),
+
+                      nextBooking != null && widget.bookingEditType == BookingEditType.repeat
+                          ? _NextUpcomingBookingWidget(booking: nextBooking)
+                          : const SizedBox(),
+
+                      SizedBox(height: nextBooking != null && widget.bookingEditType == BookingEditType.repeat ? 15 : 0),
+
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'service_list'.tr,
+                            style: robotoMedium.copyWith(
+                              color: Theme.of(context).primaryColor,
+                              fontSize: Dimensions.fontSizeLarge,
                             ),
                           ),
-                          icon: const Icon(Icons.keyboard_arrow_down),
-                          items: bookingEditController.statusTypeList.map((String items) {
-                            return DropdownMenuItem(
-                              value: items,
-                              child: Row(
+                          widget.bookingEditType == BookingEditType.regular
+                              ? TextButton(
+                            onPressed: bookingEditController.cartList.length == 1 &&
+                                bookingEditController.cartList[0].variantKey == null
+                                ? null
+                                : () {
+                              showModalBottomSheet(
+                                useRootNavigator: true,
+                                isScrollControlled: true,
+                                backgroundColor: Colors.transparent,
+                                context: context,
+                                builder: (context) => SubcategoryServiceView(
+                                  categoryId: "",
+                                  subCategoryId: '',
+                                  serviceList: bookingEditController.serviceList ?? [],
+                                ),
+                              );
+                            },
+                            style: ElevatedButton.styleFrom(
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                                side: BorderSide(
+                                  color: bookingEditController.cartList.length == 1 &&
+                                      bookingEditController.cartList[0].variantKey == null
+                                      ? Theme.of(context).hintColor
+                                      : Theme.of(context).primaryColor,
+                                ),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.add,
+                                  color: bookingEditController.cartList.length == 1 &&
+                                      bookingEditController.cartList[0].variantKey == null
+                                      ? Theme.of(context).hintColor
+                                      : Theme.of(context).primaryColor,
+                                  size: Dimensions.fontSizeDefault,
+                                ),
+                                const SizedBox(width: 8.0),
+                                Text(
+                                  "add_service".tr,
+                                  style: robotoMedium.copyWith(
+                                    fontSize: Dimensions.fontSizeDefault,
+                                    color: bookingEditController.cartList.length == 1 &&
+                                        bookingEditController.cartList[0].variantKey == null
+                                        ? Theme.of(context).hintColor
+                                        : Theme.of(context).primaryColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                              : const SizedBox(),
+                        ],
+                      ),
+
+                      const SizedBox(height: Dimensions.paddingSizeDefault),
+
+                      GridView.builder(
+                        key: UniqueKey(),
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisSpacing: Dimensions.paddingSizeLarge,
+                          mainAxisSpacing: ResponsiveHelper.isDesktop(context)
+                              ? Dimensions.paddingSizeLarge
+                              : Dimensions.paddingSizeSmall,
+                          childAspectRatio: ResponsiveHelper.isMobile(context) ? 5 : 6,
+                          crossAxisCount: 1,
+                          mainAxisExtent: 110,
+                        ),
+                        physics: const NeverScrollableScrollPhysics(),
+                        shrinkWrap: true,
+                        itemCount: bookingEditController.cartList.length,
+                        itemBuilder: (context, index) {
+                          bool disableQuantityButton = bookingEditController.cartList.length == 1 &&
+                              bookingEditController.cartList[0].variantKey == null;
+                          return CartServiceWidget(
+                            bookingEditType: widget.bookingEditType,
+                            cart: bookingEditController.cartList[index],
+                            cartIndex: index,
+                            disableQuantityButton: disableQuantityButton,
+                            isSubBooking: widget.isSubBooking,
+                          );
+                        },
+                      ),
+
+                      SizedBox(height: widget.bookingEditType == BookingEditType.repeat ? 20 : 0),
+
+                      widget.bookingEditType == BookingEditType.repeat
+                          ? const CheckAllUpcomingBookingWidget()
+                          : const SizedBox(),
+
+                      const SizedBox(height: 20),
+
+                      Text(
+                        'additional_services'.tr,
+                        style: robotoMedium.copyWith(
+                          color: Theme.of(context).primaryColor,
+                          fontSize: Dimensions.fontSizeLarge,
+                        ),
+                      ),
+                      const SizedBox(height: Dimensions.paddingSizeSmall),
+                      Obx(() => GridView.builder(
+                        key: UniqueKey(),
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisSpacing: Dimensions.paddingSizeLarge,
+                          mainAxisSpacing: ResponsiveHelper.isDesktop(context)
+                              ? Dimensions.paddingSizeLarge
+                              : Dimensions.paddingSizeSmall,
+                          childAspectRatio: ResponsiveHelper.isMobile(context) ? 5 : 6,
+                          crossAxisCount: 1,
+                          mainAxisExtent: 110,
+                        ),
+                        physics: const NeverScrollableScrollPhysics(),
+                        shrinkWrap: true,
+                        itemCount: bookingEditController.serviceData.length,
+                        itemBuilder: (context, index) {
+                          return AdditionalServiceWidget(
+                            service: bookingEditController.serviceData[index],
+                            index: index,
+                            isSubBooking: widget.isSubBooking,
+                            controller: bookingEditController,
+                          );
+                        },
+                      )),
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Card(
+                          elevation: 4.0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                          ),
+                          child: SingleChildScrollView(
+                            child: Padding(
+                              padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+                              child: Column(
                                 children: [
-                                  Text(items.tr,
-                                    style: robotoRegular.copyWith(
-                                      color: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha:0.8),
+                                  Obx(() => ListView.builder(
+                                    shrinkWrap: true,
+                                    physics: const NeverScrollableScrollPhysics(),
+                                    itemCount: bookingEditController.textFieldList.length,
+                                    itemBuilder: (context, index) {
+                                      return Row(
+                                        children: [
+                                          Expanded(
+                                            child: TextField(
+                                              controller: bookingEditController.textFieldList[index].firstController,
+                                              decoration: const InputDecoration(
+                                                labelText: 'Product',
+                                              ),
+                                              keyboardType: TextInputType.multiline,
+                                              maxLines: null,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                            child: TextField(
+                                              controller: bookingEditController.textFieldList[index].secondController,
+                                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                              decoration: const InputDecoration(
+                                                labelText: 'Amount',
+                                              ),
+                                            ),
+                                          ),
+                                          IconButton(
+                                            icon: const Icon(Icons.delete, color: Colors.red),
+                                            onPressed: () => bookingEditController.removeTextField(index),
+                                          ),
+                                        ],
+                                      ).paddingAll(8);
+                                    },
+                                  )),
+                                  const SizedBox(height: Dimensions.paddingSizeDefault),
+                                  ElevatedButton.icon(
+                                    icon: const Icon(Icons.add),
+                                    onPressed: bookingEditController.addTextFields,
+                                    label: const Text('Add Service Data'),
+                                    style: ElevatedButton.styleFrom(
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                                        side: BorderSide(
+                                          color: bookingEditController.cartList.length == 1 &&
+                                              bookingEditController.cartList[0].variantKey == null
+                                              ? Theme.of(context).hintColor
+                                              : Theme.of(context).primaryColor,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ],
                               ),
-                            );
-                          }).toList(),
-                          onChanged: (String? newValue) {
-
-                            if(Get.find<BookingDetailsController>().bookingDetails?.content?.bookingStatus == "ongoing" && newValue?.toLowerCase() == "accepted"){
-                              showCustomSnackBar('service_is_already_ongoing'.tr, type : ToasterMessageType.info);
-                              bookingEditController.changeBookingStatusDropDownValue("ongoing");
-                            }else{
-                              bookingEditController.changeBookingStatusDropDownValue(newValue!);
-                            }
-                          }
-                      ),
-                    ),
-                  ) : const SizedBox(),
-
-                  widget.bookingEditType != BookingEditType.repeat ? TextFieldTitle(title: "service_schedule".tr, fontSize: Dimensions.fontSizeLarge,) : const SizedBox(),
-
-                  widget.bookingEditType != BookingEditType.repeat ? Container(
-                    decoration: BoxDecoration(
-                        color: Theme.of(context).cardColor.withValues(alpha:0.1),
-                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                        border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:0.2),width: 1)
-                    ),
-                    margin: const EdgeInsets.only(bottom : Dimensions.paddingSizeDefault),
-                    padding: const EdgeInsets.only(left : Dimensions.paddingSizeDefault),
-                    child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
-
-                      (bookingEditController.scheduleTime != null)?
-                      Text(DateConverter.dateMonthYearTime(DateTime.tryParse(bookingEditController.scheduleTime!)),
-                        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault),
-                        textDirection: TextDirection.ltr,
-                      ): const SizedBox(),
-                      const SizedBox(width: Dimensions.paddingSizeDefault,),
-
-                      IconButton(onPressed: () async {
-                        Get.find<UserProfileController>().trialWidgetShow(route: "show-dialog");
-                        await bookingEditController.selectDate();
-                        Get.find<UserProfileController>().trialWidgetShow(route: "");
-                      },
-                        icon:  Icon(Icons.calendar_month_outlined, color: Theme.of(context).primaryColor.withValues(alpha:0.5),),
-                      )
-
-                    ],),
-                  ) : const SizedBox(),
-
-                  nextBooking !=null && widget.bookingEditType == BookingEditType.repeat ? _NextUpcomingBookingWidget(booking: nextBooking) : const SizedBox(),
-
-                  SizedBox(height: nextBooking !=null && widget.bookingEditType == BookingEditType.repeat ? 15 : 0),
-
-                  Row(mainAxisAlignment : MainAxisAlignment.spaceBetween, children: [
-                    Text('service_list'.tr, style: robotoMedium.copyWith(color: Theme.of(context).primaryColor,fontSize: Dimensions.fontSizeLarge),),
-
-                    widget.bookingEditType == BookingEditType.regular ? TextButton(
-                      onPressed: bookingEditController.cartList.length == 1 &&  bookingEditController.cartList[0].variantKey == null ? null : (){
-                        showModalBottomSheet(
-                            useRootNavigator: true,
-                            isScrollControlled: true,
-                            backgroundColor: Colors.transparent,
-                            context: context, builder: (context) => SubcategoryServiceView (
-                          categoryId: "", subCategoryId: '', serviceList: bookingEditController.serviceList??[],)
-                        );
-                      },
-                      style: ElevatedButton.styleFrom(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                          side: BorderSide(color: bookingEditController.cartList.length == 1 &&  bookingEditController.cartList[0].variantKey == null?
-                          Theme.of(context).hintColor : Theme.of(context).primaryColor), // Customize the border color here
+                            ),
+                          ),
                         ),
                       ),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(Icons.add, color: bookingEditController.cartList.length == 1 &&  bookingEditController.cartList[0].variantKey == null ?
-                        Theme.of(context).hintColor : Theme.of(context).primaryColor,
-                          size: Dimensions.fontSizeDefault,
-                        ),
-                        const SizedBox(width: 8.0), // Adjust the spacing between the icon and text here
-                        Text("add_service".tr, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault,
-                          color: bookingEditController.cartList.length == 1 &&  bookingEditController.cartList[0].variantKey == null
-                              ? Theme.of(context).hintColor : Theme.of(context).primaryColor,
-                        ),),
-                      ]),
-                    ) : const SizedBox()
-                  ],),
-
-                  const SizedBox(height: Dimensions.paddingSizeDefault,),
-
-                  GridView.builder(
-                    key: UniqueKey(),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisSpacing: Dimensions.paddingSizeLarge,
-                      mainAxisSpacing: ResponsiveHelper.isDesktop(context) ?
-                      Dimensions.paddingSizeLarge :
-                      Dimensions.paddingSizeSmall,
-                      childAspectRatio: ResponsiveHelper.isMobile(context) ?  5 : 6 ,
-                      crossAxisCount: 1,
-                      mainAxisExtent: 110,
-                    ),
-                    physics: const NeverScrollableScrollPhysics(),
-                    shrinkWrap: true,
-                    itemCount: bookingEditController.cartList.length,
-                    itemBuilder: (context, index) {
-                      bool disableQuantityButton  = bookingEditController.cartList.length == 1 &&  bookingEditController.cartList[0].variantKey == null;
-                      return  CartServiceWidget(
-                        bookingEditType: widget.bookingEditType,
-                        cart: bookingEditController.cartList[index], cartIndex: index, disableQuantityButton: disableQuantityButton,
-                      );
-                    },
+                    ],
                   ),
-
-                  SizedBox(height:  widget.bookingEditType == BookingEditType.repeat ? 20 : 0,),
-
-                  widget.bookingEditType == BookingEditType.repeat ? const CheckAllUpcomingBookingWidget() : const SizedBox(),
-
-                  const SizedBox(height: 90,),
-
-
-
-
-                ],),
-              ),
-            ),
-          ),
-
-          Container(
-            color: Theme.of(context).cardColor,
-            child: Padding( padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: 10),
-              child:  SafeArea(
-                child: CustomButton(
-                  btnTxt: "update_status".tr,
-                  isLoading: bookingEditController.statusUpdateLoading,
-                  onPressed: (){
-                    bookingEditController.updateBooking(
-                      bookingId : Get.find<BookingDetailsController>().bookingDetails?.content?.id,
-                      subBookingId: Get.find<BookingDetailsController>().subBookingDetails?.content?.id,
-                      zoneId : Get.find<BookingDetailsController>().bookingDetails?.content?.zoneId,
-                      bookingEditType: widget.bookingEditType,
-                    );
-                  },
                 ),
               ),
             ),
-          )
-        ]);
+
+            Container(
+              color: Theme.of(context).cardColor,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: 10),
+                child: SafeArea(
+                  child: CustomButton(
+                    btnTxt: "update_status".tr,
+                    isLoading: bookingEditController.statusUpdateLoading,
+                    onPressed: () {
+                      List<Map<String, dynamic>> newServiceData = [];
+                      for (var row in bookingEditController.textFieldList) {
+                        String serviceName = row.firstController.text.trim();
+                        String serviceAmount = row.secondController.text.trim();
+                        if (serviceName.isNotEmpty &&
+                            serviceAmount.isNotEmpty &&
+                            double.tryParse(serviceAmount) != null) {
+                          newServiceData.add({
+                            "variant_key": serviceName,
+                            "service_amount": serviceAmount,
+                            "quantity": "1",
+                          });
+                        }
+                      }
+
+                      // Append valid new service data to the existing serviceData
+                      if (newServiceData.isNotEmpty) {
+                        bookingEditController.serviceData.addAll(newServiceData);
+                      }
+
+                      // Update booking with the current serviceData
+                      bookingEditController.updateBooking(
+                        bookingId: Get.find<BookingDetailsController>().bookingDetails?.content?.id,
+                        subBookingId: Get.find<BookingDetailsController>().subBookingDetails?.content?.id,
+                        zoneId: Get.find<BookingDetailsController>().bookingDetails?.content?.zoneId,
+                        bookingEditType: widget.bookingEditType,
+                        additionalServices: bookingEditController.serviceData,
+                      );
+
+                      // Clear text fields after update
+                      bookingEditController.clearTextFields();
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ],
+
+        );
       }),
     );
   }
@@ -279,47 +561,54 @@ class _NextUpcomingBookingWidget extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         boxShadow: Get.find<ThemeController>().darkTheme ? null : lightShadow,
-        borderRadius: BorderRadius.circular(Dimensions.radiusSmall)
+        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
       ),
-      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault, horizontal: Dimensions.paddingSizeDefault),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row( mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text("${booking.bookingStatus == "accepted" ? 'next_upcoming'.tr : "currently_ongoing".tr} # ${booking.readableId ?? ""}",
-            style:robotoMedium.copyWith(
-              color: Theme.of(context).primaryColor,
-              fontSize: Dimensions.fontSizeDefault,
-            ),
+      padding: const EdgeInsets.symmetric(
+        vertical: Dimensions.paddingSizeDefault,
+        horizontal: Dimensions.paddingSizeDefault,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                "${booking.bookingStatus == "accepted" ? 'next_upcoming'.tr : "currently_ongoing".tr} # ${booking.readableId ?? ""}",
+                style: robotoMedium.copyWith(
+                  color: Theme.of(context).primaryColor,
+                  fontSize: Dimensions.fontSizeDefault,
+                ),
+              ),
+              const SizedBox(width: 10),
+              BookingStatusButtonWidget(bookingStatus: booking.bookingStatus),
+            ],
           ),
-          const SizedBox(width: 10,),
-
-          BookingStatusButtonWidget(bookingStatus: booking.bookingStatus)
-        ]),
-
-        const SizedBox(height: Dimensions.paddingSizeSmall,),
-
-        Text("${'scheduled_date'.tr} : ${DateConverter.dateMonthYearTime(DateTime.tryParse(booking.serviceSchedule!))}", style: robotoLight,)
-
-      ]),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          Text(
+            "${'scheduled_date'.tr} : ${DateConverter.dateMonthYearTime(DateTime.tryParse(booking.serviceSchedule!))}",
+            style: robotoLight,
+          ),
+        ],
+      ),
     );
   }
 }
-
 
 class CheckAllUpcomingBookingWidget extends StatelessWidget {
   const CheckAllUpcomingBookingWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return GetBuilder<BookingEditController>(builder: (bookingEditController){
+    return GetBuilder<BookingEditController>(builder: (bookingEditController) {
       return Container(
         decoration: BoxDecoration(
-          color: Theme.of(context).hintColor.withValues(alpha:0.05),
+          color: Theme.of(context).hintColor.withOpacity(0.05),
         ),
         padding: const EdgeInsets.symmetric(vertical: 10),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
             Transform.scale(
               scale: 1.2,
               child: Checkbox(
@@ -328,28 +617,22 @@ class CheckAllUpcomingBookingWidget extends StatelessWidget {
                 ),
                 activeColor: Theme.of(context).colorScheme.primary,
                 value: bookingEditController.isCheckedAllUpcomingBooking,
-                onChanged: (value){
+                onChanged: (value) {
                   bookingEditController.updateIsCheckedAllUpcomingBooking();
                 },
               ),
             ),
-
-            Column( crossAxisAlignment: CrossAxisAlignment.start , children: [
-              Text("check_this_box".tr, style: robotoRegular,),
-              const SizedBox(height: 3,),
-              Text("if_want_to_update_for_all_upcoming_booking".tr, style: robotoLight,),
-
-            ])
-
-
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text("check_this_box".tr, style: robotoRegular),
+                const SizedBox(height: 3),
+                Text("if_want_to_update_for_all_upcoming_booking".tr, style: robotoLight),
+              ],
+            ),
           ],
         ),
       );
     });
   }
 }
-
-
-
-
-

@@ -16,6 +16,7 @@ class BookingDetailsScreen extends StatefulWidget {
   State<BookingDetailsScreen> createState() => _BookingDetailsScreenState();
 }
 class _BookingDetailsScreenState extends State<BookingDetailsScreen> with SingleTickerProviderStateMixin {
+
   TabController? controller;
 
   @override
@@ -32,7 +33,12 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> with Single
       bookingDetailsController.getBookingSubDetails(widget.subBookingId!);
     }
     Get.find<ServicemanSetupController>().getAllServicemanList(1,reload: false, status: 'active');
+
+
+
   }
+
+
 
   @override
   Widget build(BuildContext context) {

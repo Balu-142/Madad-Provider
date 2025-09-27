@@ -10,7 +10,7 @@ class BookingDetailsController extends GetxController implements GetxService{
     "ongoing",
     "completed",
     "canceled",
-    "no_vehicle",
+    
   ];
 
   String dropDownValue = '';

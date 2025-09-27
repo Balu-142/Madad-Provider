@@ -11,6 +11,17 @@ class BottomCard extends StatelessWidget {
   final String image;
   final String? address;
 
+  void _launchDialer(String phone) async {
+    final Uri uri = Uri(scheme: 'tel', path: phone);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri);
+    } else {
+      // Optional: Show an error or fallback
+      debugPrint('Could not launch phone dialer');
+    }
+  }
+
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -36,11 +47,26 @@ class BottomCard extends StatelessWidget {
           ),
 
           const SizedBox(height: Dimensions.paddingSizeSmall,),
+
+
+
           Text(name, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault,),textAlign: TextAlign.center,),
 
           const SizedBox(height: Dimensions.paddingSizeSmall,),
-          Text(phone, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
-              color: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha:0.7))),
+
+          GestureDetector(
+            onTap: () => _launchDialer(phone),
+            child: Text(
+              phone,
+              style: robotoRegular.copyWith(
+                fontSize: Dimensions.fontSizeDefault,
+                color: Colors.blue,
+                decoration: TextDecoration.underline,
+              ),
+            ),
+          ),
+          // Text(phone, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
+          //     color: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha:0.7))),
 
           // const SizedBox(height: Dimensions.paddingSizeSmall,),
           // address != null ?

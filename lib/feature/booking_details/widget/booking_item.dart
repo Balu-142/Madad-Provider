@@ -2,8 +2,10 @@ import 'package:get/get.dart';
 import 'package:demandium_provider/utils/core_export.dart';
 
 class BookingItem extends StatelessWidget {
-  const BookingItem({super.key, required this.img, required this.title, required this.subTitle, this.mainAxisAlignment = MainAxisAlignment.start,  this.subtitleTextStyle});
+  const BookingItem(
+      {super.key, required this.img, required this.title, required this.subTitle, this.mainAxisAlignment = MainAxisAlignment.start,  this.subtitleTextStyle,});
   final String img;
+
   final String title;
   final String subTitle;
   final TextStyle? subtitleTextStyle;

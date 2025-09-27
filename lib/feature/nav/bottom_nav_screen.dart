@@ -55,7 +55,7 @@ class BottomNavScreenState extends State<BottomNavScreen> {
     _screens = [
       const DashBoardScreen(),
       const BookingRequestScreen(),
-      const AllServicesScreen(),
+     // const AllServicesScreen(),
       Text("more".tr),
     ];
 
@@ -97,7 +97,7 @@ class BottomNavScreenState extends State<BottomNavScreen> {
               child: Row(children: [
                 _getBottomNavItem(0, Images.dashboard, 'dashboard'.tr),
                 _getBottomNavItem(1, Images.requests, 'requests'.tr),
-                _getBottomNavItem(2, Images.service, 'services'.tr),
+              //  _getBottomNavItem(2, Images.service, 'services'.tr),
                 _getBottomNavItem(3, Images.more, 'more'.tr),
               ]),
             ),

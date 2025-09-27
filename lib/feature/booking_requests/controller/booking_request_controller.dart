@@ -35,7 +35,7 @@ class BookingRequestController extends GetxController with GetSingleTickerProvid
 
 
   // Add "no_vehicle" to the status list
-  List<String> bookingRequestStatusList =["all","pending","accepted", "ongoing","completed","canceled", "no_vehicle"];
+  List<String> bookingRequestStatusList =["all","pending","accepted", "ongoing","completed","canceled"];
   String get bookingStatus => bookingRequestStatusList[_selectedIndex];
 
   final ScrollController scrollController = ScrollController();
@@ -144,13 +144,13 @@ class BookingRequestController extends GetxController with GetSingleTickerProvid
         if(isRepeatBooking && ongoingRepeatBooking !=null) PopupMenuModel(title:   ongoingRepeatBooking.bookingStatus == "ongoing" ? "download_ongoing_invoice" : "download_upcoming_invoice", icon: Icons.file_download_outlined),
       ];
     }
-    else if( status == "completed" || status == "canceled" || status == "no_vehicle"){
-      // Add "no_vehicle" here if you want similar menu options
-      return [
-        PopupMenuModel(title: isRepeatBooking ? "full_booking_details" : "booking_details", icon: Icons.remove_red_eye_sharp),
-        PopupMenuModel(title: isRepeatBooking ? "download_full_invoice" : "download_invoice", icon: Icons.file_download_outlined),
-      ];
-    }
+    // else if( status == "completed" || status == "canceled" || status == "no_vehicle"){
+    //   // Add "no_vehicle" here if you want similar menu options
+    //   return [
+    //     PopupMenuModel(title: isRepeatBooking ? "full_booking_details" : "booking_details", icon: Icons.remove_red_eye_sharp),
+    //     PopupMenuModel(title: isRepeatBooking ? "download_full_invoice" : "download_invoice", icon: Icons.file_download_outlined),
+    //   ];
+    // }
     return [];
   }
 

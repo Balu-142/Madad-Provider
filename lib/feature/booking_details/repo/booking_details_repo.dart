@@ -1,4 +1,6 @@
+
 import 'dart:convert';
+import 'dart:convert' as json_convert;
 
 import 'package:get/get.dart';
 import 'package:demandium_provider/utils/core_export.dart';
@@ -69,18 +71,71 @@ class BookingDetailsRepo{
     });
   }
 
-  Future<Response> updateBooking({required BookingEditType bookingEditType,String? bookingId, String? subBookingId , String? zoneId, String? paymentStatus, String? servicemanId, String? bookingStatus, String? serviceSchedule, String? serviceInfo, bool? changeNextAllBooking }){
-    return apiClient.postData( bookingEditType == BookingEditType.regular ? AppConstants.updateRegularBooking : AppConstants.updateRepeatBooking, {
-      "_method" : "put",
-      "booking_id" : bookingId,
-      "zone_id" : zoneId,
-      "payment_status" : paymentStatus,
-      "serviceman_id" : servicemanId,
-      "booking_status" : bookingStatus,
-      "service_schedule" : serviceSchedule,
-      "service_info" : serviceInfo,
-      "booking_repeat_id" : subBookingId,
-      "next_all_booking_change" : changeNextAllBooking == true && bookingEditType == BookingEditType.repeat ? "1": "0"
-    });
+  // Future<Response> updateBooking({required BookingEditType bookingEditType,String? bookingId, String? subBookingId , String? zoneId, String? paymentStatus, String? servicemanId, String? bookingStatus, String? serviceSchedule, String? serviceInfo, bool? changeNextAllBooking }){
+  //   return apiClient.postData( bookingEditType == BookingEditType.regular ? AppConstants.updateRegularBooking : AppConstants.updateRepeatBooking, {
+  //     "_method" : "put",
+  //     "booking_id" : bookingId,
+  //     "zone_id" : zoneId,
+  //     "payment_status" : paymentStatus,
+  //     "serviceman_id" : servicemanId,
+  //     "booking_status" : bookingStatus,
+  //     "service_schedule" : serviceSchedule,
+  //     "service_info" : serviceInfo,
+  //     "booking_repeat_id" : subBookingId,
+  //     "next_all_booking_change" : changeNextAllBooking == true && bookingEditType == BookingEditType.repeat ? "1": "0"
+  //   });
+  // }
+
+
+  // Add this function to your BookingEditController class
+
+  Future<Response> updateBooking({
+    required BookingEditType bookingEditType,
+    String? bookingId,
+    String? subBookingId,
+    String? zoneId,
+    String? paymentStatus,
+    String? servicemanId,
+    String? bookingStatus,
+    String? serviceSchedule,
+    String? serviceInfo,
+    bool? changeNextAllBooking,
+    List<Map<String, dynamic>>? additionalServices,
+  }) async {
+    debugPrint('Received additionalServices in updateBooking: $additionalServices');
+
+    final String url = bookingEditType == BookingEditType.regular
+        ? AppConstants.updateRegularBooking
+        : AppConstants.updateRepeatBooking;
+
+    final Map<String, dynamic> body = {
+      "_method": "put",
+      "booking_id": bookingId,
+      "zone_id": zoneId,
+      "payment_status": paymentStatus,
+      "serviceman_id": servicemanId,
+      "booking_status": bookingStatus,
+      "service_schedule": serviceSchedule,
+      // encode additionalServices as JSON string for service_info
+      "service_info": additionalServices != null && additionalServices.isNotEmpty
+          ? jsonEncode(additionalServices)
+          :serviceInfo ,  // or fallback to existing serviceInfo string if needed
+      "booking_repeat_id": subBookingId,
+      "next_all_booking_change": changeNextAllBooking == true && bookingEditType == BookingEditType.repeat ? "1" : "0",
+    };
+
+
+    debugPrint('Additional Services: $additionalServices');
+    debugPrint('Passing additionalServices to updateBooking: $additionalServices');
+
+    debugPrint('Request URL: $url');
+    debugPrint('Request Body: $body');
+
+    final response = await apiClient.postData(url, body);
+
+    debugPrint('Response: ${response.body}');
+
+    return response;
   }
+
 }

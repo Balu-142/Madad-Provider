@@ -44,7 +44,7 @@ class _BookingRequestScreenState extends State<BookingRequestScreen>{
                     BookingRequestList(), // ongoing
                     BookingRequestList(), // completed
                     BookingRequestList(), // canceled
-                    BookingRequestList(), // no_vehicle
+                    //BookingRequestList(), // no_vehicle
                   ],
                 ),
               ),
@@ -184,5 +184,5 @@ class _BookingRequestListState extends State<BookingRequestList> {
   }
 }
 
-List<String> bookingRequestStatusList = ["all","pending","accepted", "ongoing","completed","canceled", "no_vehicle"];
+List<String> bookingRequestStatusList = ["all","pending","accepted", "ongoing","completed","canceled"];
 // length = 7

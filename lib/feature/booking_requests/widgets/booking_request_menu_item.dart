@@ -21,8 +21,7 @@ class BookingRequestMenuItem extends GetView<BookingRequestController> {
         (bookingCount?.accepted ?? 0) +
         (bookingCount?.ongoing ?? 0) +
         (bookingCount?.completed ?? 0) +
-        (bookingCount?.canceled ?? 0)+
-        (bookingCount?.noVehicle ?? 0);
+        (bookingCount?.canceled ?? 0);
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
@@ -79,31 +78,30 @@ class BookingRequestMenuItem extends GetView<BookingRequestController> {
               child: Text(
                 title == "all"
                     ? bookingCount == null
-                        ? ""
-                        : "${(allBookingCount)}"
+                    ? ""
+                    : "${(allBookingCount)}"
+                    : title == "pending"
+                    ? bookingCount?.pending == null
+                    ? ""
+                    : "${bookingCount?.pending}"
                     : title == "accepted"
-                        ? bookingCount?.accepted == null
-                            ? ""
-                            : "${bookingCount?.accepted}"
-                        : title == "ongoing"
-                            ? bookingCount?.ongoing == null
-                                ? ""
-                                : "${bookingCount?.ongoing}"
-                            : title == "completed"
-                                ? bookingCount?.completed == null
-                                    ? ""
-                                    : "${bookingCount?.completed}"
-                                : title == "canceled"
-                                    ? bookingCount?.canceled == null
-                                        ? ""
-                                        : "${bookingCount?.canceled}"
-                                    : title == "no_vehicle"
-                                        ? bookingCount?.noVehicle == null
-                                            ? ""
-                                            : "${bookingCount?.noVehicle}"
-                                        : bookingCount?.pending == null
-                                            ? ""
-                                            : "${bookingCount?.pending}",
+                    ? bookingCount?.accepted == null
+                    ? ""
+                    : "${bookingCount?.accepted}"
+                    : title == "ongoing"
+                    ? bookingCount?.ongoing == null
+                    ? ""
+                    : "${bookingCount?.ongoing}"
+                    : title == "completed"
+                    ? bookingCount?.completed == null
+                    ? ""
+                    : "${bookingCount?.completed}"
+                    : title == "canceled"
+                    ? bookingCount?.canceled == null
+                    ? ""
+                    : "${bookingCount?.canceled}"
+                    : "",
+
                 style: robotoMedium.copyWith(
                   color: controller.currentIndex == index
                       ? Colors.white

@@ -4,7 +4,7 @@ class BookingCount {
   int? ongoing;
   int? completed;
   int? canceled;
-  int? noVehicle;
+  //int? noVehicle;
 
   BookingCount(
       {this.pending,
@@ -12,7 +12,8 @@ class BookingCount {
         this.ongoing,
         this.completed,
         this.canceled,
-        this.noVehicle});
+        //this.noVehicle
+        });
 
   BookingCount.fromJson(Map<String, dynamic> json) {
     pending = int.tryParse(json['pending'].toString());
@@ -20,7 +21,7 @@ class BookingCount {
     ongoing = int.tryParse(json['ongoing'].toString());
     completed = int.tryParse(json['completed'].toString());
     canceled = int.tryParse(json['canceled'].toString());
-    noVehicle = int.tryParse(json['no_vehicle'].toString());
+    //noVehicle = int.tryParse(json['no_vehicle'].toString());
   }
 
   Map<String, dynamic> toJson() {
@@ -30,7 +31,7 @@ class BookingCount {
     data['ongoing'] = ongoing;
     data['completed'] = completed;
     data['canceled'] = canceled;
-    data['no_vehicle'] = noVehicle;
+    //data['no_vehicle'] = noVehicle;
     return data;
   }
 }

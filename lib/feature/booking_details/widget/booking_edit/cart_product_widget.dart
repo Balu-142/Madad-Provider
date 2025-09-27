@@ -5,12 +5,12 @@ class CartServiceWidget extends StatelessWidget {
   final CartModel? cart;
   final int cartIndex;
   final bool disableQuantityButton;
-  final BookingEditType bookingEditType;
+  final bool isSubBooking;
 
   const CartServiceWidget({
     super.key,
     required this.cart,
-    required this.cartIndex, required this.disableQuantityButton, required this.bookingEditType,
+    required this.cartIndex, required this.disableQuantityButton, required this.isSubBooking, required BookingEditType bookingEditType,
   });
 
   @override
@@ -29,11 +29,11 @@ class CartServiceWidget extends StatelessWidget {
           ),
 
 
-          bookingEditController.cartList.length > 1 && bookingEditType == BookingEditType.regular?
+          bookingEditController.cartList.length > 1 && !isSubBooking ?
           Dismissible(key: UniqueKey(),
             onDismissed: (DismissDirection direction) => bookingEditController.removeCartItem(cartIndex),
-            child: CartItemView(bookingEditController: bookingEditController, cart: cart, cartIndex: cartIndex, disableQuantityButton: disableQuantityButton, bookingEditType: bookingEditType,),
-          ) : CartItemView(bookingEditController: bookingEditController, cart: cart, cartIndex: cartIndex, disableQuantityButton: disableQuantityButton, bookingEditType: bookingEditType,),
+            child: CartItemView(bookingEditController: bookingEditController, cart: cart, cartIndex: cartIndex, disableQuantityButton: disableQuantityButton, isSubBooking: isSubBooking,),
+          ) : CartItemView(bookingEditController: bookingEditController, cart: cart, cartIndex: cartIndex, disableQuantityButton: disableQuantityButton, isSubBooking: isSubBooking,),
 
         ]),
       );
@@ -46,17 +46,16 @@ class CartItemView extends StatelessWidget {
   final CartModel? cart;
   final int cartIndex;
   final bool disableQuantityButton;
-  final BookingEditType bookingEditType;
-  const CartItemView({super.key, required this.bookingEditController, this.cart, required this.cartIndex, required this.disableQuantityButton, required this.bookingEditType});
+  final bool isSubBooking;
+  const CartItemView({super.key, required this.bookingEditController, this.cart, required this.cartIndex, required this.disableQuantityButton, required this.isSubBooking});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault, horizontal: Dimensions.paddingSizeSmall),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor, border: Border.all(color: Colors.white.withValues(alpha:.2)),
-        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-        boxShadow: Get.find<ThemeController>().darkTheme ? null : lightShadow,
+          color: Theme.of(context).cardColor, border: Border.all(color: Colors.white.withValues(alpha:.2)),
+          borderRadius: BorderRadius.circular(Dimensions.radiusSmall), boxShadow: Get.find<ThemeController>().darkTheme ? null : shadow
       ),
       child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.center, children: [
         Expanded(
@@ -68,7 +67,7 @@ class CartItemView extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
                 child: CustomImage(
-                  image: '${cart?.serviceThumbnail}',
+                  image: cart?.serviceThumbnail ?? "",
                   height: 65, width: 70, fit: BoxFit.cover,
                 ),
               ),
@@ -81,12 +80,12 @@ class CartItemView extends StatelessWidget {
                 const SizedBox(height: Dimensions.paddingSizeExtraSmall,),
 
                 if(cart?.variantKey != null)
-                SizedBox( width: Get.width * 0.4,
-                  child: Text( cart?.variantKey ?? "",
-                    style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha:.6),
-                        fontSize: Dimensions.fontSizeDefault), maxLines: 1, overflow: TextOverflow.ellipsis,
+                  SizedBox( width: Get.width * 0.4,
+                    child: Text( cart?.variantKey ?? "",
+                      style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge!.color!.withValues(alpha:.6),
+                          fontSize: Dimensions.fontSizeDefault), maxLines: 1, overflow: TextOverflow.ellipsis,
+                    ),
                   ),
-                ),
                 const SizedBox(height: 5),
                 Directionality( textDirection: TextDirection.ltr,
                   child: Text( PriceConverter.convertPrice(double.tryParse(cart?.totalCost?.toString() ?? "0")),
@@ -100,46 +99,47 @@ class CartItemView extends StatelessWidget {
           ),
         ),
         if(!disableQuantityButton)
-        Align(
-          alignment: Alignment.centerRight,
-          child: Row(children: [
-            if (cart!.quantity! > 1)
+          Align(
+            alignment: Alignment.centerRight,
+            child: Row(children: [
+              if (cart!.quantity! > 1)
+                QuantityButton(
+                  onTap: () {
+                    bookingEditController.updateCartItemQuantity( cart!, cartIndex, increment: false);
+                  },
+                  isIncrement: false,
+                ),
+              if (cart!.quantity == 1 && bookingEditController.cartList.length > 1 && !isSubBooking)
+                InkWell(
+                  onTap: () {
+                    Get.dialog(
+                      ConfirmationDialog(icon: Images.servicemanDelete, description: 'are_you_sure_to_delete_this_service'.tr,
+                          // isLogOut: true,
+                          onYesPressed: () {
+                            bookingEditController.removeCartItem(cartIndex);
+                            Get.back();
+                          }),
+                      useSafeArea: false,
+                    );
+                  },
+                  child: Container(
+                    height: 22, width: 22,
+                    margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+                    child: Icon(Icons.delete_forever,color: Theme.of(context).colorScheme.error,),
+                  ),
+                ),
+              Text(cart!.quantity.toString(),
+                  style: robotoMedium.copyWith(
+                      fontSize: Dimensions.fontSizeExtraLarge)),
               QuantityButton(
                 onTap: () {
-                  bookingEditController.updateCartItemQuantity( cart!, cartIndex, increment: false);
+                  bookingEditController.updateCartItemQuantity( cart!, cartIndex, increment: true);
                 },
-                isIncrement: false,
+                isIncrement: true,
               ),
-            if (cart!.quantity == 1 && bookingEditController.cartList.length > 1 && bookingEditType == BookingEditType.regular)
-              InkWell(
-                onTap: () {
-                  showCustomDialog(child: ConfirmationDialog(icon: Images.servicemanDelete, description: 'are_you_sure_to_delete_this_service'.tr,
-                    onYesPressed: () {
-                      bookingEditController.removeCartItem(cartIndex);
-                      Get.back();
-                    }),
-                    useSafeArea: false, barrierDismissible: true,
-                  );
-                },
-                child: Container(
-                  height: 22, width: 22,
-                  margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                  child: Icon(Icons.delete_forever,color: Theme.of(context).colorScheme.error,),
-                ),
-              ),
-            Text(cart!.quantity.toString(),
-                style: robotoMedium.copyWith(
-                    fontSize: Dimensions.fontSizeExtraLarge)),
-            QuantityButton(
-              onTap: () {
-                bookingEditController.updateCartItemQuantity( cart!, cartIndex, increment: true);
-              },
-              isIncrement: true,
-            ),
-          ]),
-        ),
+            ]),
+          ),
       ]),
     );
   }
 }
-

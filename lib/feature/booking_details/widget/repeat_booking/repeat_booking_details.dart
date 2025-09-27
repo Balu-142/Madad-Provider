@@ -56,7 +56,7 @@ class RepeatBookingDetailsWidget extends StatelessWidget {
                           onPressed: (nextBooking !=null && nextBooking.isPaid ==0 && configModel.content?.providerCanEditBooking == 1 && !isPartial && (bookingStatus == "accepted" || bookingStatus == "ongoing") && (isGuest == 1 && bookingDetails.paymentMethod != "cash_after_service" ? false : true)) ? (){
                             Get.find<BusinessSubscriptionController>().openTrialEndBottomSheet().then((isTrail){
                               if(isTrail){
-                                Get.to(()=> const BookingEditScreen(bookingEditType: BookingEditType.repeat));
+                                Get.to(()=> const BookingEditScreen(bookingEditType: BookingEditType.repeat, isSubBooking: true,));
                               }},
                             );
                           } :  null,

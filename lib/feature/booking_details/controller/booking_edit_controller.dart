@@ -2,6 +2,14 @@ import 'dart:convert';
 import 'package:demandium_provider/utils/core_export.dart';
 import 'package:get/get.dart';
 
+class RowData {
+  TextEditingController firstController = TextEditingController();
+  TextEditingController secondController = TextEditingController();
+  RxInt quantity = 1.obs;
+  TextEditingController discountController = TextEditingController(); // New: Discount value
+  RxString discountType = 'none'.obs; // New: Discount type ('none', 'amount', 'percent')
+}
+
 
 
 class BookingEditController extends GetxController implements GetxService{
@@ -24,7 +32,7 @@ class BookingEditController extends GetxController implements GetxService{
     "ongoing",
     "completed",
     "canceled",
-    "no_vehicle",
+
   ];
 
   String _bookingStatus = '';
@@ -79,7 +87,18 @@ class BookingEditController extends GetxController implements GetxService{
 
   ServiceAddress? _pickedServiceAddress;
   ServiceAddress? get pickedServiceAddress => _pickedServiceAddress;
+  var textFieldList = <RowData>[].obs;
 
+  void addTextFields() {
+    textFieldList.add(RowData());
+  }
+
+  void removeTextField(int index) {
+    textFieldList.removeAt(index);
+  }
+
+  RxList<Map<String, dynamic>> serviceData = <Map<String, dynamic>>[].obs;
+  bool _hasModifiedServices = false;
 
   initializedControllerValue(BookingDetailsContent? bookingDetailsContent, {bool shouldUpdate = true}){
 
@@ -118,6 +137,29 @@ class BookingEditController extends GetxController implements GetxService{
     });
   }
 
+
+
+
+
+  void setServiceData(List<Map<String, dynamic>> newData) {
+    serviceData.clear();
+    serviceData.addAll(newData);
+  }
+  void removeServiceData(int index) {
+    serviceData.removeAt(index);
+  }
+
+  void resetServiceData() {
+    serviceData.clear();
+  }
+
+  void appendServiceData(List<Map<String, dynamic>> newData) {
+    serviceData.addAll(newData);
+  }
+
+
+
+
   Future<void> getServiceListBasedOnSubcategory({required String subCategoryId}) async {
 
     Response response = await serviceRepo.getServiceListBasedOnSubcategory(subCategoryId);
@@ -135,20 +177,77 @@ class BookingEditController extends GetxController implements GetxService{
     update();
   }
 
-  Future<void> updateBooking({String? bookingId, String? subBookingId, String? zoneId, required BookingEditType bookingEditType}) async {
+  // Future<void> updateBooking({String? bookingId, String? subBookingId, String? zoneId, required BookingEditType bookingEditType, required List<Map<String, dynamic>> additionalServices}) async {
+  //
+  //   _statusUpdateLoading = true;
+  //   update();
+  //
+  //   List<Map<String, String? >> updatedBookedServiceList = [];
+  //
+  //   for (var element in _cartList) {
+  //     updatedBookedServiceList.add({
+  //       "service_id" : element.serviceId,
+  //       "variant_key" : element.variantKey,
+  //       "quantity" : element.quantity.toString(),
+  //     });
+  //   }
+  //
+  //   Response response = await bookingDetailsRepo.updateBooking(
+  //     bookingId: bookingId,
+  //     zoneId: zoneId,
+  //     paymentStatus: paymentStatusPaid ? "1" : "0",
+  //     servicemanId: _selectedServiceman?.serviceman?.id,
+  //     bookingStatus: _bookingStatus,
+  //     serviceSchedule: _scheduleTime,
+  //     serviceInfo: jsonEncode(updatedBookedServiceList),
+  //     bookingEditType: bookingEditType,
+  //     subBookingId: subBookingId,
+  //       changeNextAllBooking: _isCheckedAllUpcomingBooking ,
+  //       additionalServices: additionalServices
+  //
+  //   );
+  //   if(response.statusCode == 200){
+  //     if(bookingEditType ==  BookingEditType.subBooking && subBookingId != null){
+  //       await Get.find<BookingDetailsController>().getBookingDetails(bookingId!, reload: false, initEditBooking: false);
+  //       await Get.find<BookingDetailsController>().getBookingSubDetails(subBookingId, reload: false);
+  //     }else{
+  //       await Get.find<BookingDetailsController>().getBookingDetails(bookingId!, reload: false);
+  //     }
+  //     showCustomSnackBar(response.body['message'].toString().capitalizeFirst,  type: ToasterMessageType.success);
+  //   }
+  //   else {
+  //     Get.back();
+  //     ApiChecker.checkApi(response);
+  //
+  //   }
+  //   _statusUpdateLoading = false;
+  //   update();
+  // }
 
+
+  Future<void> updateBooking({
+    String? bookingId,
+    String? subBookingId,
+    String? zoneId,
+    required BookingEditType bookingEditType,
+    required List<Map<String, dynamic>> additionalServices,
+  }) async {
     _statusUpdateLoading = true;
     update();
 
-    List<Map<String, String? >> updatedBookedServiceList = [];
+    // Prepare the updated booked service list from your cart
+    List<Map<String, String?>> updatedBookedServiceList = [];
 
     for (var element in _cartList) {
       updatedBookedServiceList.add({
-        "service_id" : element.serviceId,
-        "variant_key" : element.variantKey,
-        "quantity" : element.quantity.toString(),
+        "service_id": element.serviceId,
+        "variant_key": element.variantKey,
+        "quantity": element.quantity.toString(),
       });
     }
+
+    // Convert updatedBookedServiceList to JSON string
+    final String serviceInfoJson = jsonEncode(updatedBookedServiceList);
 
     Response response = await bookingDetailsRepo.updateBooking(
       bookingId: bookingId,
@@ -157,25 +256,40 @@ class BookingEditController extends GetxController implements GetxService{
       servicemanId: _selectedServiceman?.serviceman?.id,
       bookingStatus: _bookingStatus,
       serviceSchedule: _scheduleTime,
-      serviceInfo: jsonEncode(updatedBookedServiceList),
+      serviceInfo: serviceInfoJson,
       bookingEditType: bookingEditType,
       subBookingId: subBookingId,
-      changeNextAllBooking: _isCheckedAllUpcomingBooking
+      changeNextAllBooking: _isCheckedAllUpcomingBooking,
+      additionalServices: additionalServices,
     );
-    if(response.statusCode == 200){
-      if(bookingEditType ==  BookingEditType.subBooking && subBookingId != null){
-        await Get.find<BookingDetailsController>().getBookingDetails(bookingId!, reload: false, initEditBooking: false);
-        await Get.find<BookingDetailsController>().getBookingSubDetails(subBookingId, reload: false);
-      }else{
-        await Get.find<BookingDetailsController>().getBookingDetails(bookingId!, reload: false);
+
+    if (response.statusCode == 200) {
+      if (bookingEditType == BookingEditType.subBooking && subBookingId != null) {
+        await Get.find<BookingDetailsController>().getBookingDetails(
+          bookingId!,
+          reload: false,
+          initEditBooking: false,
+        );
+        await Get.find<BookingDetailsController>().getBookingSubDetails(
+          subBookingId,
+          reload: false,
+        );
+      } else {
+        await Get.find<BookingDetailsController>().getBookingDetails(
+          bookingId!,
+          reload: false,
+        );
       }
-      showCustomSnackBar(response.body['message'].toString().capitalizeFirst,  type: ToasterMessageType.success);
-    }
-    else {
+
+      showCustomSnackBar(
+        response.body['message'].toString().capitalizeFirst,
+        type: ToasterMessageType.success,
+      );
+    } else {
       Get.back();
       ApiChecker.checkApi(response);
-
     }
+
     _statusUpdateLoading = false;
     update();
   }
@@ -438,4 +552,16 @@ class BookingEditController extends GetxController implements GetxService{
       update();
     }
   }
+
+  void clearTextFields() {
+    for (var row in textFieldList) {
+      row.firstController.clear();
+      row.secondController.clear();
+      row.quantity.value = 1;
+      row.discountController.clear();
+      row.discountType.value = 'none';
+    }
+    textFieldList.clear();
+  }
+
 }

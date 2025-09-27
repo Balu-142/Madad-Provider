@@ -259,6 +259,7 @@ export 'package:demandium_provider/feature/auth/binding/signup_binding.dart';
 export 'package:demandium_provider/common/widgets/welcome_bottom_sheet.dart';
 export 'package:demandium_provider/feature/booking_details/widget/booking_edit/quantity_button.dart';
 export 'package:flutter_switch/flutter_switch.dart';
+
 export 'package:demandium_provider/feature/location/widget/location_search_dialog.dart';
 export 'package:google_maps_flutter/google_maps_flutter.dart';
 export 'package:demandium_provider/feature/location/model/prediction_model.dart';

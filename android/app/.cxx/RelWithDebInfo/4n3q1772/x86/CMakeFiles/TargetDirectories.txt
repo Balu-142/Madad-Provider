@@ -1,0 +1,2 @@
+D:/Rani_projects/Madad-Provider/Madad-Provider/android/app/.cxx/RelWithDebInfo/4n3q1772/x86/CMakeFiles/edit_cache.dir
+D:/Rani_projects/Madad-Provider/Madad-Provider/android/app/.cxx/RelWithDebInfo/4n3q1772/x86/CMakeFiles/rebuild_cache.dir

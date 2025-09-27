@@ -26,8 +26,44 @@ class BookingDetailsModel {
   }
 }
 
+class ServiceData {
+  String? serviceName;
+  double? serviceAmount;
+
+  ServiceData({
+    this.serviceName,
+    this.serviceAmount,
+  });
+
+  // Convert from JSON
+  factory ServiceData.fromJson(Map<String, dynamic> json) {
+    return ServiceData(
+      serviceName: json['service_name'] ?? 'Unknown Service', // Default if null
+      serviceAmount: double.tryParse(json['service_amount'].toString()) ??
+          0.0, // Default to 0.0 if parsing fails
+    );
+  }
+
+  // Convert to JSON
+  Map<String, dynamic> toJson() {
+    return {
+      'service_name': serviceName,
+      'service_amount': serviceAmount,
+    };
+  }
+
+  @override
+  String toString() {
+    return 'ServiceData(serviceName: $serviceName, serviceAmount: $serviceAmount)';
+  }
+}
+
+
+
 class BookingDetailsContent {
   String? id;
+  String? slot;
+  Vehicle? vehicle;/////extra filed
   String? readableId;
   String? customerId;
   String? providerId;
@@ -50,6 +86,9 @@ class BookingDetailsContent {
   List<ScheduleHistories>? scheduleHistories;
   List<StatusHistories>? statusHistories;
   List<PartialPayment>? partialPayments;
+
+  List<ServiceData>? serviceData;
+
   ServiceAddress? serviceAddress;
   String? offlinePaymentMethodName;
   List<BookingOfflinePayment>? bookingOfflinePayment;
@@ -79,14 +118,19 @@ class BookingDetailsContent {
   BookingDetailsContent? subBooking;
   String? serviceLocation;
 
+  List<CalendarEvents>? calendarEvents;
+
+
   BookingDetailsContent({
     this.id,
+    this.vehicle,
     this.readableId,
     this.customerId,
     this.providerId,
     this.zoneId,
     this.bookingStatus,
     this.isPaid,
+    this.slot,
     this.paymentMethod,
     this.transactionId,
     this.totalBookingAmount,
@@ -139,6 +183,7 @@ class BookingDetailsContent {
     customerId = json['customer_id'];
     providerId = json['provider_id'];
     zoneId = json['zone_id'];
+    slot = json['slot'];
     bookingStatus = json['booking_status'];
     isPaid = json['is_paid'];
     paymentMethod = json['payment_method'];
@@ -151,6 +196,13 @@ class BookingDetailsContent {
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
     servicemanId = json['serviceman_id'];
+
+
+    // --- ADDED THIS SECTION ---
+    vehicle = json['vehicle'] != null
+        ? Vehicle.fromJson(json['vehicle'])
+        : null;
+    // --- END ADDED SECTION ---
     categoryId = json['category_id'];
     subcategoryId = json['sub_category_id'];
     if (json['detail'] != null) {
@@ -215,7 +267,7 @@ class BookingDetailsContent {
     isRepeatBooking = int.tryParse(json['is_repeated'].toString());
     time = json['time'];
     startDate = json['startDate'];
-    endDate = json['endDate'];
+    endDate = json['end_date']?.toString();
     totalCount = json['totalCount'];
     bookingType = json['bookingType'];
     weekNames = json['weekNames']?.cast<String>();
@@ -233,6 +285,13 @@ class BookingDetailsContent {
     subBooking = json['booking'] != null
         ? BookingDetailsContent.fromJson(json['booking'])
         : null;
+
+    if (json['calendarEvents'] != null) {
+      calendarEvents = <CalendarEvents>[];
+      json['calendarEvents'].forEach((v) {
+        calendarEvents!.add(CalendarEvents.fromJson(v));
+      });
+    }
 
     if (json['repeatHistory'] != null) {
       repeatEditHistory = <RepeatHistory>[];
@@ -260,6 +319,8 @@ class BookingDetailsContent {
     data['total_discount_amount'] = totalDiscountAmount;
     data['service_schedule'] = serviceSchedule;
     data['service_address_id'] = serviceAddressId;
+    data['end_date'] = endDate;
+
     data['created_at'] = createdAt;
     data['updated_at'] = updatedAt;
     data['serviceman_id'] = servicemanId;
@@ -285,14 +346,62 @@ class BookingDetailsContent {
       data['provider'] = provider!.toJson();
     }
 
+    if (vehicle != null) {
+      data['vehicle'] = vehicle!.toJson();
+    }
+
+
+
     if (bookingOfflinePayment != null) {
       data['booking_offline_payment'] = bookingOfflinePayment!.map((v) => v.toJson()).toList();
+    }
+
+    if (calendarEvents != null) {
+      data['calendarEvents'] = calendarEvents!.map((v) => v.toJson()).toList();
     }
 
     if (serviceman != null) {
       data['serviceman'] = provider!.toJson();
     }
     data['service_location'] = serviceLocation;
+    return data;
+  }
+}
+
+class CalendarEvents {
+  String? date;
+  String? status;
+  String? label;
+  String? color;
+  List<String>? images;
+  String? note;
+
+  CalendarEvents({
+    this.date,
+    this.status,
+    this.label,
+    this.color,
+    this.images,
+    this.note,
+  });
+
+  CalendarEvents.fromJson(Map<String, dynamic> json) {
+    date = json['date']?.toString();
+    status = json['status']?.toString();
+    label = json['label']?.toString();
+    color = json['color']?.toString();
+    images = json['images'] != null ? List<String>.from(json['images']) : null;
+    note = json['note']?.toString();
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['date'] = date;
+    data['status'] = status;
+    data['label'] = label;
+    data['color'] = color;
+    data['images'] = images;
+    data['note'] = note;
     return data;
   }
 }
@@ -1049,6 +1158,56 @@ class RepeatHistory {
     return data;
   }
 }
+
+class Vehicle {
+  String? id;
+  String? model;
+  String? color;
+  String? vehicleNo;
+  String? type;
+  String? slot;
+  String? contactNo; // New field
+  String? additionalDetails; // New field
+
+  Vehicle({
+    this.id,
+    this.model,
+    this.color,
+    this.slot,
+    this.vehicleNo,
+    this.type,
+    this.contactNo,
+    this.additionalDetails,
+  });
+
+  Vehicle.fromJson(Map<String, dynamic> json) {
+    print("Vehicle.fromJson received: $json");
+    id = json['id']?.toString();
+    model = json['model'];
+    color = json['color'];
+    slot = json['slot'];
+    vehicleNo = json['vehicle_no'];
+    type = json['type'];
+    contactNo = json['contact_no'];
+    additionalDetails = json['additional_details'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['id'] = id;
+    data['model'] = model;
+    data['color'] = color;
+    data['slot'] = slot;
+    data['vehicle_no'] = vehicleNo;
+    data['type'] = type;
+    data['contact_no'] = contactNo;
+    data['additional_details'] = additionalDetails;
+    return data;
+  }
+}
+
+
+
 
 class RepeatHistoryLog {
   String? serviceId;

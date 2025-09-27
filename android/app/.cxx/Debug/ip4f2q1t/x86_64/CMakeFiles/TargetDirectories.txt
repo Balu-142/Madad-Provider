@@ -1,0 +1,2 @@
+C:/Users/saifu/Madad-Provider/android/app/.cxx/Debug/ip4f2q1t/x86_64/CMakeFiles/edit_cache.dir
+C:/Users/saifu/Madad-Provider/android/app/.cxx/Debug/ip4f2q1t/x86_64/CMakeFiles/rebuild_cache.dir
